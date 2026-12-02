@@ -7,7 +7,7 @@ set_website_style("sakura")
 set_site_information(
     author="Ashleigh Cheeseman",
     description="Use specific characteristics to identify a bird.",
-    sources="Drafter Docs"
+    sources="Drafter Docs",
     planning=["Copy of CS1 Final Project 0_ Pick a Problem.pdf","CS1 Final Project 1_ Design.pdf"],
     links=["https://github.com/ashleighcheeseman/bird-identifier"]
 )
