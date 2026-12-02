@@ -3,16 +3,31 @@ from bakery import assert_equal
 from drafter import *
 
 set_website_title("Bird Identifier")
+set_website_style("sakura")
 set_site_information(
     author="Ashleigh Cheeseman",
     description="Use specific characteristics to identify a bird.",
-    sources="Drafter Docs",
+    sources="Drafter Docs"
     planning=["Copy of CS1 Final Project 0_ Pick a Problem.pdf","CS1 Final Project 1_ Design.pdf"],
     links=["https://github.com/ashleighcheeseman/bird-identifier"]
 )
 
 hide_debug_information()
 set_website_framed(False)
+
+DARK_GREEN = "#244638"
+SAGE_GREEN = "#54765B"
+CREAM = "#F8F7F0"
+
+def styled_button(label: str, route: str):
+    return Button(
+        label,
+        route,
+        style_background_color=SAGE_GREEN,
+        style_color="white",
+        style_border_radius="10px",
+        style_padding="10px"
+    )
 
 @dataclass
 class Bird:
@@ -70,49 +85,97 @@ BIRDS = [
     Bird("Barn Swallow", ["Blue", "Orange", "White"],
          ["Fields", "Grasslands", "Wetlands", "Urban"], "Small")
 ]
-    
+   
+def bird_card(bird: Bird):
+    """
+    used to format results page to be better understood and visually appealing
+    """
+    return Div(
+        Header(bird.name, 2),
+        Text("Colors: " + ", ".join(bird.main_colors)),
+        Text("Habitats: " + ", ".join(bird.habitat)),
+        Text("Size: " + bird.size),
+
+        style_background_color="#F1F3E9",
+        style_border="1px solid #D5DDCF",
+        style_border_radius="12px",
+        style_padding="15px",
+        style_margin="10px"
+    )
 
     
 @route
-def index(state:State)->Page:
-    """
-    returns home page of website, has button to lead to search
-    """
+def index(state: State) -> Page:
     return Page(state, [
-        Header("Bird Search Engine",1),
-        Text("Welcome, Use this search engine to identify a bird!"),
-        Text("You can search using the bird's main colors, habitat, and size."),
-        Button("Start Searching", "select_colors")
-        ])
+        Header("Bird Identifier", 1),
+        Header("Discover the birds around you!", 2),
+
+        Text("Welcome to Bird Identifier!"),
+
+        Text(
+            "Use the colors, habitat, and size of a bird "
+            "to discover which species you spotted."
+        ),
+
+        HorizontalRule(),
+
+        Header("How it works", 2),
+
+        Text("1. Select the bird's main colors."),
+        Text("2. Choose the habitat where you saw it."),
+        Text("3. Select the bird's approximate size."),
+        Text("4. Discover your matching birds!"),
+
+        HorizontalRule(),
+
+        styled_button("Start Searching →", "select_colors")
+    ])
+
 
 @route
-def select_colors(state:State)->Page:
+def select_colors(state: State) -> Page:
     """
     returns a page with color options, uses RelatedCheckBox so the user can
     select multiple colors and they are stored in a list
     """
     return Page(state, [
-        Header("What colors were the bird?",2),
-        Text("Select all the colors you noticed."),
+        Header("Step 1: Choose the Colors", 1),
+
+        Text("What colors did you notice on the bird?"),
+        Text("Select all the colors you remember seeing."),
+
+        HorizontalRule(),
+
         RelatedCheckBox("colors", "Blue"),
         " Blue",
+
         RelatedCheckBox("colors", "Red"),
         " Red",
+
         RelatedCheckBox("colors", "Yellow"),
         " Yellow",
+
         RelatedCheckBox("colors", "Green"),
         " Green",
+
         RelatedCheckBox("colors", "Orange"),
         " Orange",
+
         RelatedCheckBox("colors", "Black"),
         " Black",
+
         RelatedCheckBox("colors", "White"),
         " White",
+
         RelatedCheckBox("colors", "Brown"),
         " Brown",
+
         RelatedCheckBox("colors", "Gray"),
         " Gray",
-        Button("Continue","select_habitat")
+
+        HorizontalRule(),
+
+        styled_button("Continue →", "select_habitat")
     ])
     
     
@@ -122,36 +185,60 @@ def select_habitat(state:State)->Page:
     user selects from options for habitats, again uses RelatedCheckBox
     """
     return Page(state, [
-        Header("What habitat was the bird in?",2),
-        Text("Select the habitat"),
-        RelatedCheckBox("habitats","Forests"),
-        " Forest",
-        RelatedCheckBox("habitats","Woodlands"),
-        " Woodlands",
-        RelatedCheckBox("habitats","Wetlands"),
-        " Wetlands",
-        RelatedCheckBox("habitats","Fields"),
-        " Fields",
-        RelatedCheckBox("habitats","Grasslands"),
-        " Grasslands",
-        RelatedCheckBox("habitats","Urban"),
-        " Urban",
-        Button("Continue","select_size")
-    ])
+        Header("Step 2: Choose the Habitat", 1),
 
+        Text("Where did you see the bird?"),
+        Text("Select all the environments where you spotted it."),
+
+        HorizontalRule(),
+
+        RelatedCheckBox("habitats", "Forests"),
+        " Forests",
+
+        RelatedCheckBox("habitats", "Woodlands"),
+        " Woodlands",
+
+        RelatedCheckBox("habitats", "Wetlands"),
+        " Wetlands",
+
+        RelatedCheckBox("habitats", "Fields"),
+        " Fields",
+
+        RelatedCheckBox("habitats", "Grasslands"),
+        " Grasslands",
+
+        RelatedCheckBox("habitats", "Urban"),
+        " Urban areas",
+
+        HorizontalRule(),
+
+        styled_button("Continue →", "select_size")
+    ])
 
 @route
 def select_size(state:State)->Page:
     """
     gives three options of size, the user only picks one
     """
-    return Page(state,[
-        Header("What size was the bird?",2),
-        Text("Select from these sizes"),
-        SelectBox("size",["Small","Medium","Large"]),
-        Button("Continue", "/search_results")
-    ])
+    return Page(state, [
+        Header("Step 3: Choose the Size", 1),
 
+        Text("How large was the bird?"),
+        Text("Choose the size that most closely matches what you saw."),
+
+        HorizontalRule(),
+
+        Text("Small - About the size of a sparrow,"),
+        Text("Medium - About the size of a robin, or"),
+        Text("Large - About the size of a goose"),
+
+        HorizontalRule(),
+
+        SelectBox("size", ["Select","Small", "Medium", "Large"]),
+
+        styled_button("Find My Bird →", "/search_results")
+    ])
+    
 state3 = State(["Blue"], ["Forests"], "", BIRDS)
 
 result3 = select_size(state3)
@@ -246,14 +333,15 @@ def search_results(state: State, size: str) -> Page:
          content.append(Text("Sorry! No birds were found."))
     else:
         for bird in state.matching_birds:
-            content.append(Header(bird.name, 2))
-            content.append(Text("Colors: " + ", ".join(bird.main_colors)))
-            content.append(Text("Habitats: " + ", ".join(bird.habitat)))
-            content.append(Text("Size: " + bird.size))
+            content.append(bird_card(bird))
 
-    content.append(Button("Refine Search", "/refine_search"))
-    content.append(Button("Start Over", "/return_to_start"))
+    content.append(
+    styled_button("Adjust My Search", "/refine_search")
+    )
 
+    content.append(
+    styled_button("Start a New Search", "/return_to_start")
+    )
     return Page(state, content)
 
 state4 = State([], [], "", BIRDS)
@@ -291,11 +379,11 @@ def refine_search(state:State)->Page:
     return Page(state, [
         Header("Refine your search.",1),
         Text("What would you like to change?"),
-        Button("Change colors", "/select_colors"),
-        Button("Change habitats", "select_habitat"),
-        Button("Change size", "/select_size"),
-        Button("View Current Results", "/view_current_results"),
-        Button("Start Over", "/return_to_start")
+        styled_button("Change colors", "/select_colors"),
+        styled_button("Change habitats", "select_habitat"),
+        styled_button("Change size", "/select_size"),
+        styled_button("View Current Results", "/view_current_results"),
+        styled_button("Start Over", "/return_to_start")
     ])
 
 state7 = State(
@@ -325,13 +413,10 @@ def view_current_results(state: State) -> Page:
         content.append(Text("No birds matched your selections."))
     else:
         for bird in state.matching_birds:
-            content.append(Header(bird.name, 2))
-            content.append(Text("Colors: " + ", ".join(bird.main_colors)))
-            content.append(Text("Habitats: " + ", ".join(bird.habitat)))
-            content.append(Text("Size: " + bird.size))
+            content.append(bird_card(bird))
 
-    content.append(Button("Refine Search", "/refine_search"))
-    content.append(Button("Start Over", "/return_to_start"))
+    content.append(styled_button("Refine Search", "/refine_search"))
+    content.append(styled_button("Start Over", "/return_to_start"))
 
     return Page(state, content)
 
