@@ -8,7 +8,8 @@ set_site_information(
     author="Ashleigh Cheeseman",
     description="Use specific characteristics to identify a bird.",
     sources="Drafter Docs",
-    planning=["Copy of CS1 Final Project 0_ Pick a Problem.pdf","CS1 Final Project 1_ Design.pdf"],
+    planning=["Copy of CS1 Final Project 0_ Pick a Problem.pdf","CS1 Final Project 1_ Design.pdf", 
+              "CS1 Final Project 3_Feedback.pdf", "CS1 Final Project_Update.pdf"],
     links=["https://github.com/ashleighcheeseman/bird-identifier"]
 )
 
